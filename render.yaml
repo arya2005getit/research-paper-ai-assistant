@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: researchmind
+    env: python
+    plan: free              # change to "starter" or higher for production
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120 --log-level info
+    healthCheckPath: /health
+
+    # ── Environment variables ──────────────────────────────────────
+    # Set the values in the Render Dashboard → Environment tab.
+    # NEVER commit real secrets here — only list the key names.
+    envVars:
+      - key: IBM_API_KEY
+        sync: false           # must be set manually in Render dashboard
+      - key: WATSONX_PROJECT_ID
+        sync: false
+      - key: WATSONX_URL
+        value: https://us-south.ml.cloud.ibm.com   # change region if needed
+      - key: WATSONX_MODEL_ID
+        value: ibm/granite-4-h-small
+      - key: FLASK_SECRET_KEY
+        generateValue: true   # Render auto-generates a secure random value
+      - key: FLASK_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: "3.11.9"       # pin to a stable CPython — 3.14 is too new for Render

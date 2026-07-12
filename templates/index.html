@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ agent_name }} — AI Research Paper Assistant</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>" />
+  <!-- Bootstrap 5.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Marked.js (Markdown rendering) -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+  <!-- Custom styles -->
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════ NAVBAR ═══════════════════ -->
+<nav class="navbar navbar-expand-lg sticky-top shadow-sm" id="mainNav">
+  <div class="container-fluid px-3 px-lg-4">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+      <span class="brand-icon"><i class="bi bi-journal-text"></i></span>
+      <span class="fw-bold">{{ agent_name }}</span>
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navContent">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-3 gap-1">
+        <li class="nav-item"><a class="nav-link nav-tab-link active" href="#" data-tab="chat"><i class="bi bi-chat-dots me-1"></i>Chat</a></li>
+        <li class="nav-item"><a class="nav-link nav-tab-link" href="#" data-tab="tools"><i class="bi bi-tools me-1"></i>Tools</a></li>
+        <li class="nav-item"><a class="nav-link nav-tab-link" href="#" data-tab="projects"><i class="bi bi-folder2-open me-1"></i>Projects</a></li>
+        <li class="nav-item"><a class="nav-link nav-tab-link" href="#" data-tab="about"><i class="bi bi-info-circle me-1"></i>About</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-2">
+        <span class="status-badge" id="statusBadge" title="API status">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText" class="small">Checking…</span>
+        </span>
+        <button class="btn btn-sm btn-outline-secondary rounded-pill" id="themeToggle" title="Toggle dark/light mode">
+          <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════ MAIN CONTENT ═══════════════════ -->
+<div class="container-fluid px-3 px-lg-4 py-3" style="max-width:1400px; margin:0 auto;">
+
+  <!-- ════════ TAB: CHAT ════════ -->
+  <div class="tab-content" id="tab-chat">
+    <div class="row g-3 h-100">
+      <!-- Sidebar hints -->
+      <div class="col-lg-3 d-none d-lg-block">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header border-0 pb-0">
+            <h6 class="fw-semibold mb-0"><i class="bi bi-lightbulb text-warning me-2"></i>Quick Prompts</h6>
+          </div>
+          <div class="card-body p-2">
+            <div class="quick-prompt-list" id="quickPrompts">
+              <button class="quick-prompt-btn" data-prompt="Help me choose a research topic in AI and machine learning.">Choose a research topic</button>
+              <button class="quick-prompt-btn" data-prompt="How do I write a strong thesis statement?">Write a thesis statement</button>
+              <button class="quick-prompt-btn" data-prompt="Explain the difference between qualitative and quantitative research.">Research methodology types</button>
+              <button class="quick-prompt-btn" data-prompt="What are the key components of a literature review?">Literature review guide</button>
+              <button class="quick-prompt-btn" data-prompt="Give me tips for writing an effective research paper introduction.">Introduction writing tips</button>
+              <button class="quick-prompt-btn" data-prompt="How do I identify research gaps in existing literature?">Identify research gaps</button>
+              <button class="quick-prompt-btn" data-prompt="Explain APA 7th edition citation format with examples.">APA citation guide</button>
+              <button class="quick-prompt-btn" data-prompt="How do I avoid plagiarism in academic writing?">Avoid plagiarism</button>
+              <button class="quick-prompt-btn" data-prompt="What makes a strong research paper conclusion?">Strong conclusion tips</button>
+              <button class="quick-prompt-btn" data-prompt="How do I write an effective abstract for my paper?">Abstract writing guide</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat panel -->
+      <div class="col-lg-9">
+        <div class="card border-0 shadow-sm d-flex flex-column chat-card">
+          <div class="card-header d-flex align-items-center justify-content-between border-0">
+            <div class="d-flex align-items-center gap-2">
+              <div class="avatar-icon"><i class="bi bi-robot"></i></div>
+              <div>
+                <div class="fw-semibold">{{ agent_name }}</div>
+                <div class="small text-muted">AI Research Assistant • Powered by IBM watsonx.ai</div>
+              </div>
+            </div>
+            <button class="btn btn-sm btn-outline-danger rounded-pill" id="clearChatBtn" title="Clear chat">
+              <i class="bi bi-trash3 me-1"></i>Clear
+            </button>
+          </div>
+
+          <!-- Messages area -->
+          <div class="chat-messages" id="chatMessages">
+            <div class="message assistant-message">
+              <div class="msg-bubble">
+                <p class="mb-2">👋 Hello! I'm <strong>{{ agent_name }}</strong>, your AI-powered academic research assistant.</p>
+                <p class="mb-2">I can help you with:</p>
+                <ul class="mb-2">
+                  <li>Choosing and refining research topics</li>
+                  <li>Writing abstracts, introductions, and conclusions</li>
+                  <li>Literature review planning and synthesis</li>
+                  <li>Identifying research gaps</li>
+                  <li>Citation formatting (APA, MLA, IEEE, Chicago)</li>
+                  <li>Methodology guidance and paper structuring</li>
+                </ul>
+                <p class="mb-0">What are you working on today?</p>
+              </div>
+              <div class="msg-time text-muted small mt-1">{{ agent_name }}</div>
+            </div>
+          </div>
+
+          <!-- Input area -->
+          <div class="chat-input-area border-top p-3">
+            <div class="d-flex gap-2">
+              <textarea class="form-control chat-textarea" id="chatInput"
+                placeholder="Ask anything about your research paper…" rows="2"></textarea>
+              <button class="btn btn-primary send-btn" id="sendBtn" title="Send">
+                <i class="bi bi-send-fill"></i>
+              </button>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+              <span class="text-muted small"><i class="bi bi-shield-check me-1 text-success"></i>Powered by IBM Granite • Always verify AI-generated citations</span>
+              <span class="text-muted small" id="charCount">0 / 4000</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ TAB: TOOLS ════════ -->
+  <div class="tab-content d-none" id="tab-tools">
+    <div class="row g-3 mb-4">
+      <div class="col-12">
+        <h5 class="fw-bold mb-0"><i class="bi bi-tools text-primary me-2"></i>Research Writing Tools</h5>
+        <p class="text-muted small mt-1">Specialised AI-powered tools to accelerate every stage of your research workflow.</p>
+      </div>
+    </div>
+
+    <!-- Tool cards grid -->
+    <div class="row g-3" id="toolsGrid">
+
+      <!-- Outline Generator -->
+      <div class="col-md-6 col-xl-4">
+        <div class="tool-card card border-0 shadow-sm h-100" data-tool="outline">
+          <div class="card-body">
+            <div class="tool-icon bg-primary-subtle text-primary"><i class="bi bi-list-nested"></i></div>
+            <h6 class="fw-semibold mt-3">Paper Outline Generator</h6>
+            <p class="text-muted small">Generate a structured academic outline with sections and sub-sections for any research topic.</p>
+            <button class="btn btn-sm btn-primary rounded-pill open-tool-btn" data-tool="outline">Open Tool</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Abstract Generator -->
+      <div class="col-md-6 col-xl-4">
+        <div class="tool-card card border-0 shadow-sm h-100" data-tool="abstract">
+          <div class="card-body">
+            <div class="tool-icon bg-success-subtle text-success"><i class="bi bi-file-text"></i></div>
+            <h6 class="fw-semibold mt-3">Abstract Generator</h6>
+            <p class="text-muted small">Craft a structured ~250-word abstract covering background, objective, methods, results, and conclusion.</p>
+            <button class="btn btn-sm btn-success rounded-pill open-tool-btn" data-tool="abstract">Open Tool</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Literature Review -->
+      <div class="col-md-6 col-xl-4">
+        <div class="tool-card card border-0 shadow-sm h-100" data-tool="litreview">
+          <div class="card-body">
+            <div class="tool-icon bg-info-subtle text-info"><i class="bi bi-book"></i></div>
+            <h6 class="fw-semibold mt-3">Literature Review Assistant</h6>
+            <p class="text-muted small">Build a structured literature review plan with thematic synthesis, key debates, and seminal works.</p>
+            <button class="btn btn-sm btn-info rounded-pill open-tool-btn" data-tool="litreview">Open Tool</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Research Gap Finder -->
+      <div class="col-md-6 col-xl-4">
+        <div class="tool-card card border-0 shadow-sm h-100" data-tool="gapfinder">
+          <div class="card-body">
+            <div class="tool-icon bg-warning-subtle text-warning"><i class="bi bi-search"></i></div>
+            <h6 class="fw-semibold mt-3">Research Gap Finder</h6>
+            <p class="text-muted small">Identify under-explored areas and potential novel contributions in your research domain.</p>
+            <button class="btn btn-sm btn-warning rounded-pill open-tool-btn" data-tool="gapfinder">Open Tool</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paper Summarizer -->
+      <div class="col-md-6 col-xl-4">
+        <div class="tool-card card border-0 shadow-sm h-100" data-tool="summarizer">
+          <div class="card-body">
+            <div class="tool-icon bg-danger-subtle text-danger"><i class="bi bi-card-text"></i></div>
+            <h6 class="fw-semibold mt-3">Paper Summarizer</h6>
+            <p class="text-muted small">Paste any academic text and get a structured summary of main argument, methodology, findings, and implications.</p>
+            <button class="btn btn-sm btn-danger rounded-pill open-tool-btn" data-tool="summarizer">Open Tool</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Keyword & Title Generator -->
+      <div class="col-md-6 col-xl-4">
+        <div class="tool-card card border-0 shadow-sm h-100" data-tool="keywords">
+          <div class="card-body">
+            <div class="tool-icon bg-secondary-subtle text-secondary"><i class="bi bi-tags"></i></div>
+            <h6 class="fw-semibold mt-3">Keyword & Title Generator</h6>
+            <p class="text-muted small">Extract 8–12 academic keywords and generate 3 compelling paper title suggestions from your text.</p>
+            <button class="btn btn-sm btn-secondary rounded-pill open-tool-btn" data-tool="keywords">Open Tool</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Citation Formatter -->
+      <div class="col-md-6 col-xl-4">
+        <div class="tool-card card border-0 shadow-sm h-100" data-tool="citation">
+          <div class="card-body">
+            <div class="tool-icon bg-primary-subtle text-primary"><i class="bi bi-quote"></i></div>
+            <h6 class="fw-semibold mt-3">Citation Formatter</h6>
+            <p class="text-muted small">Format any source (book, journal, website, report) in APA, MLA, IEEE, or Chicago style.</p>
+            <button class="btn btn-sm btn-primary rounded-pill open-tool-btn" data-tool="citation">Open Tool</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Introduction Drafter -->
+      <div class="col-md-6 col-xl-4">
+        <div class="tool-card card border-0 shadow-sm h-100" data-tool="introduction">
+          <div class="card-body">
+            <div class="tool-icon bg-success-subtle text-success"><i class="bi bi-pencil-square"></i></div>
+            <h6 class="fw-semibold mt-3">Introduction Drafter</h6>
+            <p class="text-muted small">Draft a compelling introduction: hook → background → problem → significance → thesis → roadmap.</p>
+            <button class="btn btn-sm btn-success rounded-pill open-tool-btn" data-tool="introduction">Open Tool</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conclusion Refiner -->
+      <div class="col-md-6 col-xl-4">
+        <div class="tool-card card border-0 shadow-sm h-100" data-tool="conclusion">
+          <div class="card-body">
+            <div class="tool-icon bg-info-subtle text-info"><i class="bi bi-check2-circle"></i></div>
+            <h6 class="fw-semibold mt-3">Conclusion Refiner</h6>
+            <p class="text-muted small">Generate a strong conclusion covering findings summary, implications, limitations, and future directions.</p>
+            <button class="btn btn-sm btn-info rounded-pill open-tool-btn" data-tool="conclusion">Open Tool</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Methodology Guide -->
+      <div class="col-md-6 col-xl-4">
+        <div class="tool-card card border-0 shadow-sm h-100" data-tool="methodology">
+          <div class="card-body">
+            <div class="tool-icon bg-warning-subtle text-warning"><i class="bi bi-diagram-3"></i></div>
+            <h6 class="fw-semibold mt-3">Methodology Guide</h6>
+            <p class="text-muted small">Get detailed methodology guidance covering design, sampling, instruments, analysis, and ethics.</p>
+            <button class="btn btn-sm btn-warning rounded-pill open-tool-btn" data-tool="methodology">Open Tool</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /tools grid -->
+
+    <!-- Tool panel (shown when a tool is opened) -->
+    <div id="toolPanel" class="mt-4 d-none">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center border-0">
+          <h6 class="mb-0 fw-semibold" id="toolPanelTitle">Tool</h6>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill" id="closeToolBtn">
+            <i class="bi bi-x-lg me-1"></i>Close
+          </button>
+        </div>
+        <div class="card-body">
+          <div id="toolForm"><!-- dynamically injected --></div>
+          <div id="toolResult" class="mt-3 d-none">
+            <hr />
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="mb-0 fw-semibold"><i class="bi bi-stars text-warning me-1"></i>Generated Output</h6>
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary rounded-pill" id="copyResultBtn"><i class="bi bi-clipboard me-1"></i>Copy</button>
+                <button class="btn btn-sm btn-outline-primary rounded-pill" id="saveToProjectBtn"><i class="bi bi-folder-plus me-1"></i>Save to Project</button>
+              </div>
+            </div>
+            <div class="result-box" id="resultContent"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /tab-tools -->
+
+  <!-- ════════ TAB: PROJECTS ════════ -->
+  <div class="tab-content d-none" id="tab-projects">
+    <div class="row g-3 mb-3">
+      <div class="col">
+        <h5 class="fw-bold mb-0"><i class="bi bi-folder2-open text-primary me-2"></i>Research Projects</h5>
+        <p class="text-muted small mt-1">Organise and manage your research sessions. Data is stored in your browser.</p>
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-primary rounded-pill" id="newProjectBtn">
+          <i class="bi bi-plus-lg me-1"></i>New Project
+        </button>
+      </div>
+    </div>
+
+    <div id="projectsGrid" class="row g-3">
+      <!-- Populated by JS -->
+    </div>
+    <div id="noProjectsMsg" class="text-center py-5 text-muted d-none">
+      <i class="bi bi-folder-x" style="font-size:3rem; opacity:.3;"></i>
+      <p class="mt-3">No projects yet. Create one to start organising your research.</p>
+    </div>
+  </div>
+
+  <!-- ════════ TAB: ABOUT ════════ -->
+  <div class="tab-content d-none" id="tab-about">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-4 p-lg-5">
+            <div class="text-center mb-4">
+              <div class="about-icon mx-auto"><i class="bi bi-journal-text"></i></div>
+              <h3 class="fw-bold mt-3">{{ agent_name }}</h3>
+              <p class="text-muted">AI-Powered Research Paper Assistant</p>
+            </div>
+            <hr />
+            <div class="row g-4">
+              <div class="col-md-6">
+                <h6 class="fw-semibold"><i class="bi bi-cpu text-primary me-2"></i>Powered By</h6>
+                <ul class="list-unstyled text-muted small">
+                  <li class="mb-1"><i class="bi bi-check-circle text-success me-1"></i>IBM watsonx.ai Studio</li>
+                  <li class="mb-1"><i class="bi bi-check-circle text-success me-1"></i>IBM Granite Language Models</li>
+                  <li class="mb-1"><i class="bi bi-check-circle text-success me-1"></i>Python Flask Backend</li>
+                  <li class="mb-1"><i class="bi bi-check-circle text-success me-1"></i>Bootstrap 5 Frontend</li>
+                </ul>
+              </div>
+              <div class="col-md-6">
+                <h6 class="fw-semibold"><i class="bi bi-shield-check text-success me-2"></i>Ethics & Safety</h6>
+                <ul class="list-unstyled text-muted small">
+                  <li class="mb-1"><i class="bi bi-check-circle text-success me-1"></i>Never fabricates sources</li>
+                  <li class="mb-1"><i class="bi bi-check-circle text-success me-1"></i>Plagiarism warnings built-in</li>
+                  <li class="mb-1"><i class="bi bi-check-circle text-success me-1"></i>Citation verification prompts</li>
+                  <li class="mb-1"><i class="bi bi-check-circle text-success me-1"></i>Encourages original writing</li>
+                </ul>
+              </div>
+              <div class="col-md-6">
+                <h6 class="fw-semibold"><i class="bi bi-book text-info me-2"></i>Supported Domains</h6>
+                <ul class="list-unstyled text-muted small">
+                  <li class="mb-1"><i class="bi bi-dot"></i>Computer Science & AI</li>
+                  <li class="mb-1"><i class="bi bi-dot"></i>Biomedical & Life Sciences</li>
+                  <li class="mb-1"><i class="bi bi-dot"></i>Social Sciences & Psychology</li>
+                  <li class="mb-1"><i class="bi bi-dot"></i>Engineering & Technology</li>
+                  <li class="mb-1"><i class="bi bi-dot"></i>Physics, Mathematics, Humanities & more</li>
+                </ul>
+              </div>
+              <div class="col-md-6">
+                <h6 class="fw-semibold"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Limitations</h6>
+                <ul class="list-unstyled text-muted small">
+                  <li class="mb-1"><i class="bi bi-dot"></i>No live internet access</li>
+                  <li class="mb-1"><i class="bi bi-dot"></i>Cannot guarantee citation accuracy</li>
+                  <li class="mb-1"><i class="bi bi-dot"></i>Cannot replace peer review</li>
+                  <li class="mb-1"><i class="bi bi-dot"></i>Knowledge cutoff applies</li>
+                </ul>
+              </div>
+            </div>
+            <hr />
+            <p class="text-muted small text-center mb-0">
+              <i class="bi bi-info-circle me-1"></i>
+              This tool is for educational assistance only. Always consult your institution's
+              guidelines and verify all AI-generated content before submission.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- ═══════════════════ NEW PROJECT MODAL ═══════════════════ -->
+<div class="modal fade" id="newProjectModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-semibold"><i class="bi bi-folder-plus me-2 text-primary"></i>New Research Project</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Project Title *</label>
+          <input type="text" class="form-control" id="projectTitle" placeholder="e.g. Deep Learning in Medical Imaging" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Research Domain</label>
+          <select class="form-select" id="projectDomain">
+            <option value="Computer Science & AI">Computer Science & AI</option>
+            <option value="Biomedical & Life Sciences">Biomedical & Life Sciences</option>
+            <option value="Social Sciences & Psychology">Social Sciences & Psychology</option>
+            <option value="Engineering & Technology">Engineering & Technology</option>
+            <option value="Physics & Mathematics">Physics & Mathematics</option>
+            <option value="Economics & Business">Economics & Business</option>
+            <option value="Humanities & Arts">Humanities & Arts</option>
+            <option value="Environmental Science">Environmental Science</option>
+            <option value="Law & Political Science">Law & Political Science</option>
+            <option value="Education & Pedagogy">Education & Pedagogy</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="mb-0">
+          <label class="form-label fw-semibold small">Notes</label>
+          <textarea class="form-control" id="projectNotes" rows="3" placeholder="Brief description or goals…"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary rounded-pill" id="createProjectBtn"><i class="bi bi-check-lg me-1"></i>Create Project</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ SAVE TO PROJECT MODAL ═══════════════════ -->
+<div class="modal fade" id="saveToProjectModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-semibold"><i class="bi bi-folder-check me-2 text-primary"></i>Save to Project</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Select Project</label>
+          <select class="form-select" id="saveProjectSelect"></select>
+        </div>
+        <div class="mb-0">
+          <label class="form-label fw-semibold small">Label / Note</label>
+          <input type="text" class="form-control" id="saveItemLabel" placeholder="e.g. Abstract draft v1" />
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary rounded-pill" id="confirmSaveBtn"><i class="bi bi-check-lg me-1"></i>Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ TOAST CONTAINER ═══════════════════ -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- App JS -->
+<script src="/static/js/app.js?v=20260707-3"></script>
+</body>
+</html>
