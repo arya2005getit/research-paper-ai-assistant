@@ -469,12 +469,28 @@ def api_literature_review():
     if not topic:
         return _json_err("Topic cannot be empty.", 400)
 
+    review_requirements = (
+        f"Review scope selected by user: {scope}. "
+        "Stay strictly on the user's research topic. If the topic is 'use of AI in agriculture', "
+        "discuss AI applications in agriculture only, such as crop monitoring, precision farming, "
+        "yield prediction, pest and disease detection, irrigation management, soil analysis, robotics, "
+        "and supply-chain decision support. Do not introduce unrelated subjects, random source fragments, "
+        "wiki/editorial stub text, malformed metadata, or irrelevant organizations. "
+        "Do not invent author names, publication titles, years, DOIs, or citations. If specific sources "
+        "are not provided, describe likely literature categories and tell the user to verify real papers "
+        "through Google Scholar, IEEE Xplore, Scopus, Web of Science, PubMed, or institutional databases. "
+        "Return a polished Markdown answer with these exact sections: "
+        "1. Review Aim, 2. Suggested Search Strategy, 3. Inclusion and Exclusion Criteria, "
+        "4. Thematic Structure, 5. Methodological Trends, 6. Key Debates and Limitations, "
+        "7. Research Gaps, 8. Sample Synthesis Paragraph, 9. Verification Reminder. "
+        "For systematic reviews, include search keywords, screening criteria, and a review-matrix outline. "
+        "Keep the response coherent, academic, and ready to paste into a research planning document."
+    )
+
     return _handle_infer(_build_messages(
-        f"Create a structured literature review plan and sample synthesis for a {scope} scope.",
+        "Create a structured, topic-faithful literature review plan and sample synthesis.",
         topic,
-        "Organise by themes or chronology. Highlight key debates, seminal works, "
-        "and methodological approaches. Remind the user that all cited works must "
-        "be independently verified — do NOT invent any sources.",
+        review_requirements,
     ))
 
 
