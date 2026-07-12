@@ -1,5 +1,7 @@
 # 📄 ResearchMind — AI Research Paper Assistant
 
+**Live Deployment:** https://researchmind-oml5.onrender.com/
+
 An AI-powered academic research assistant built with **Python Flask** and **IBM watsonx.ai** (Granite models). Helps researchers and students with every stage of academic writing — from topic selection to final conclusions.
 
 ---
@@ -242,7 +244,7 @@ Click **Create Web Service**. Render will:
 1. Pull your code from GitHub
 2. Run `pip install -r requirements.txt`
 3. Start gunicorn
-4. Assign a public URL like `https://researchmind.onrender.com`
+4. Assign a public URL like `https://researchmind-oml5.onrender.com`
 
 **Verify it works:** open `https://<your-app>.onrender.com/health` — you should see:
 
