@@ -12,7 +12,7 @@
   <!-- Marked.js (Markdown rendering) -->
   <script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
   <!-- Custom styles -->
-  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="stylesheet" href="/static/css/style.css?v=20260712-1" />
 </head>
 <body>
 
@@ -47,7 +47,29 @@
 </nav>
 
 <!-- ═══════════════════ MAIN CONTENT ═══════════════════ -->
-<div class="container-fluid px-3 px-lg-4 py-3" style="max-width:1400px; margin:0 auto;">
+<div class="container-fluid px-3 px-lg-4 py-3 app-shell" style="max-width:1400px; margin:0 auto;">
+
+  <section class="workspace-hero mb-3">
+    <div>
+      <span class="hero-kicker"><i class="bi bi-stars"></i> Research workspace</span>
+      <h1>{{ agent_name }}</h1>
+      <p>Draft, refine, summarise, and organise academic writing with focused AI tools.</p>
+    </div>
+    <div class="hero-actions">
+      <a class="btn btn-light hero-action nav-tab-link active" href="#" data-tab="chat">
+        <i class="bi bi-chat-dots"></i>
+        Chat
+      </a>
+      <a class="btn btn-outline-light hero-action nav-tab-link" href="#" data-tab="tools">
+        <i class="bi bi-tools"></i>
+        Tools
+      </a>
+      <a class="btn btn-outline-light hero-action nav-tab-link" href="#" data-tab="projects">
+        <i class="bi bi-folder2-open"></i>
+        Projects
+      </a>
+    </div>
+  </section>
 
   <!-- ════════ TAB: CHAT ════════ -->
   <div class="tab-content" id="tab-chat">
@@ -453,6 +475,6 @@
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <!-- App JS -->
-<script src="/static/js/app.js?v=20260707-3"></script>
+<script src="/static/js/app.js?v=20260712-1"></script>
 </body>
 </html>
